@@ -46,14 +46,14 @@ async def test_create_user_rejects_unknown_role() -> None:
 
 
 async def test_create_user_assigns_existing_roles() -> None:
-    service = _service([Role(id=1, name="viewer", permissions=["metrics:read"])])
+    service = _service([Role(id=1, name="viewer", permissions=["users:read"])])
 
     user = await service.create(
         UserCreate(username="jdoe", email=None, password="s3cr3t12", roles=["viewer"])
     )
 
     assert user.role_names == ["viewer"]
-    assert user.permissions == ["metrics:read"]
+    assert user.permissions == ["users:read"]
 
 
 async def test_update_self_requires_current_password() -> None:

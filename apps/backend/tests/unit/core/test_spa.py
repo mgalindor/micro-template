@@ -26,8 +26,8 @@ def static_dir(tmp_path: Path) -> Path:
 async def client(static_dir: Path) -> AsyncIterator[httpx.AsyncClient]:
     app = FastAPI()
 
-    @app.get("/api/metrics")
-    async def metrics() -> dict[str, str]:
+    @app.get("/api/health")
+    async def health() -> dict[str, str]:
         return {"status": "ok"}
 
     register_spa(app, static_dir)
@@ -48,7 +48,7 @@ async def test_root_returns_index_html(client: httpx.AsyncClient) -> None:
 
 
 async def test_client_route_falls_back_to_index_html(client: httpx.AsyncClient) -> None:
-    response = await client.get("/traces")
+    response = await client.get("/dashboard")
 
     assert response.status_code == 200
     assert response.text == "<html>spa</html>"
@@ -74,7 +74,7 @@ async def test_hashed_asset_is_served_as_immutable(client: httpx.AsyncClient) ->
 async def test_api_route_takes_precedence_over_fallback(
     client: httpx.AsyncClient,
 ) -> None:
-    response = await client.get("/api/metrics")
+    response = await client.get("/api/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}

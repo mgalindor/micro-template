@@ -32,7 +32,7 @@ simplify operating small projects as much as possible.
 
 ```
 apps/
-  backend/    FastAPI, modular monolith (sample metrics + traces domains)
+  backend/    FastAPI, modular monolith (users domain)
   frontend/   React + Vite + TypeScript, React Router, CSS Modules
 Dockerfile    Multi-stage build: compiles the frontend and serves it from FastAPI
 compose.yaml  Postgres + combined image, to spin everything up with one command

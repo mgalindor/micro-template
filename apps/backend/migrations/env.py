@@ -8,12 +8,6 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from backend.core.config import settings
 from backend.db.base import Base
-from backend.modules.metrics.orm import (
-    MetricORM,  # noqa: F401 (registers the table)
-)
-from backend.modules.traces.orm import (
-    TraceORM,  # noqa: F401 (registers the table)
-)
 from backend.modules.users.orm import (
     RoleORM,  # noqa: F401 (registers the table)
     UserORM,  # noqa: F401 (registers the table)

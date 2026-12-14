@@ -2,13 +2,13 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_USER: metrics
+      POSTGRES_USER: backend
       POSTGRES_PASSWORD: pa55word
-      POSTGRES_DB: metrics
+      POSTGRES_DB: backend
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U metrics -d metrics"]
+      test: ["CMD-SHELL", "pg_isready -U backend -d backend"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -18,9 +18,9 @@ services:
     environment:
       APP_DB__HOST: postgres
       APP_DB__PORT: "5432"
-      APP_DB__USER: metrics
+      APP_DB__USER: backend
       APP_DB__PASSWORD: pa55word
-      APP_DB__NAME: metrics
+      APP_DB__NAME: backend
       APP_LOGGING__LEVEL: DEBUG
     ports:
       - "8000:8000"

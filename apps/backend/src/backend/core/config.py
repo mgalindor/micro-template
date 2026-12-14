@@ -8,8 +8,8 @@ _PLAIN_POSTGRES_SCHEMES = ("postgres://", "postgresql://")
 
 
 class DatabaseConfig(BaseModel):
-    name: str = Field(default="metrics", description="Database name")
-    user: str = Field(default="metrics", description="Database user")
+    name: str = Field(default="backend", description="Database name")
+    user: str = Field(default="backend", description="Database user")
     password: str = Field(
         default="pa55word", description="Database password"
     )
@@ -102,7 +102,7 @@ class AppConfig(BaseSettings):
     )
 
     name: str = Field(
-        default="metrics-colelctor", description="Application name"
+        default="backend", description="Application name"
     )
     mode: Literal["dev", "prod", "test"] = Field(
         default="dev", description="Application run mode"

@@ -8,14 +8,8 @@ database schema versioning with Alembic.
 
 ## Repository objective
 
-This project demonstrates how to structure a production-style FastAPI service
-around two observability-oriented domains:
+This project demonstrates how to structure a production-style FastAPI service:
 
-- **Metrics** — record numeric metrics with tags, and query them by tag filters
-  and a date range.
-- **Traces** — record observability spans (trace id, span id, parent span,
-  service/span name, timing, status, attributes) and look up all spans that
-  belong to a given trace id.
 - **Users** — OAuth2 password grant authentication (JWT access tokens carrying
   role/permission claims) plus admin-managed user creation, updates and
   deactivation. A default admin user is bootstrapped on startup from the
@@ -32,18 +26,6 @@ Problem Detail helpers) lives under `src/backend/core/` and
 All API routes are registered under the `/api` prefix (see `main.py`), leaving
 the rest of the path space free for the React SPA served from `apps/frontend`
 (see the root [README.md](../../README.md) for the full deployment story).
-
-> [!WARNING]
-> The `metrics` and `traces` modules are **example code** meant to illustrate
-> the project's conventions. Once the first real feature has been
-> implemented, remove the example code:
->
-> - `src/backend/modules/metrics/`
-> - `src/backend/modules/traces/`
-> - `migrations/versions/4085f30c8a93_create_metrics_and_traces_tables.py`
-> - the `metrics`/`traces` router includes in `src/backend/main.py`
-> - `tests/unit/metrics/`, `tests/unit/traces/`
-> - `tests/e2e/metrics/`, `tests/e2e/traces/`
 
 ## Tech stack
 
@@ -83,8 +65,8 @@ the rest of the path space free for the React SPA served from `apps/frontend`
    docker compose up -d postgres
    ```
 
-   Default credentials/database (see `compose.yaml`): user `metrics`, password
-   `pa55word`, database `metrics`, port `5432`. These match the defaults in
+   Default credentials/database (see `compose.yaml`): user `backend`, password
+   `pa55word`, database `backend`, port `5432`. These match the defaults in
    `DatabaseConfig` (`src/backend/core/config.py`) and are already set in the
    tracked `.env.local` file; override them there or via environment variables
    (e.g. `APP_DB__HOST`, `APP_DB__PORT`, `APP_DB__PASSWORD`) if needed.
@@ -155,7 +137,7 @@ uv run pytest -q
 ## Running the e2e tests with Bruno
 
 The `tests/e2e` folder contains a [Bruno](https://www.usebruno.com/) HTTP
-collection (`metrics`, `traces` and `users` requests) with a `local` environment
+collection (`users` requests) with a `local` environment
 pointing at `http://localhost:8000/api`.
 
 1. Install Bruno CLI (requires Node.js):
@@ -177,7 +159,7 @@ pointing at `http://localhost:8000/api`.
    To run a single request instead of the whole collection:
 
    ```powershell
-   bru run metrics/"Find Metrics.bru" --env local
+   bru run users/"Login.bru" --env local
    ```
 
 You can also open the `tests/e2e` folder as a collection in the Bruno desktop
