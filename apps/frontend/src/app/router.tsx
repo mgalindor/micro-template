@@ -1,16 +1,21 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from './Layout'
-import { MetricsPage } from '../features/metrics/MetricsPage'
-import { TracesPage } from '../features/traces/TracesPage'
+import { RequireAuth } from './RequireAuth'
+import { LoginPage } from '../features/auth/LoginPage'
+import { HomePage } from '../features/home/HomePage'
+import { UsersPage } from '../features/users/UsersPage'
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/metrics" replace /> },
-      { path: 'metrics', element: <MetricsPage /> },
-      { path: 'traces', element: <TracesPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'login', element: <LoginPage /> },
+      {
+        element: <RequireAuth />,
+        children: [{ path: 'users', element: <UsersPage /> }],
+      },
     ],
   },
 ])

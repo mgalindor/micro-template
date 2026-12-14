@@ -1,19 +1,19 @@
 from typing import Annotated
 
 from fastapi import Depends
-from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.security import TokenPayload, decode_access_token
+from backend.core.security import (
+    CurrentTokenDep,  # noqa: F401 (re-exported for routers)
+    TokenPayload,
+    authorize,
+)
 from backend.db.session import get_db
 from backend.modules.users.auth_service import AuthService
-from backend.modules.users.domain.exceptions import InsufficientPermissionsError
 from backend.modules.users.repository import RoleRepository, UserRepository
 from backend.modules.users.service import UserService
 
 SessionDep = Annotated[AsyncSession, Depends(get_db)]
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/token")
 
 
 def get_user_repository(session: SessionDep) -> UserRepository:
@@ -46,17 +46,8 @@ def get_auth_service(repository: UserRepositoryDep) -> AuthService:
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 
-def get_current_token(token: Annotated[str, Depends(oauth2_scheme)]) -> TokenPayload:
-    return decode_access_token(token)
+AdminTokenDep = Annotated[TokenPayload, Depends(authorize(has_roles=["admin"]))]
 
+UsersListDep = Annotated[TokenPayload, Depends(authorize(has_permissions=["users:list"]))]
 
-CurrentTokenDep = Annotated[TokenPayload, Depends(get_current_token)]
-
-
-def require_admin(token: CurrentTokenDep) -> TokenPayload:
-    if "admin" not in token.roles:
-        raise InsufficientPermissionsError()
-    return token
-
-
-AdminTokenDep = Annotated[TokenPayload, Depends(require_admin)]
+RolesListDep = Annotated[TokenPayload, Depends(authorize(has_permissions=["roles:list"]))]

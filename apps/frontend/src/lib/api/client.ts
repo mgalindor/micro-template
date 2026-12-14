@@ -1,3 +1,5 @@
+import { getToken } from '../auth/tokenStorage'
+
 // API base URL. Defaults to relative (/api): the same origin serves the SPA and
 // the API. VITE_API_BASE_URL (e.g. https://my-backend.up.railway.app/api) is used
 // when the frontend is deployed separately; it is set at build time, not in .env.local.
@@ -17,14 +19,17 @@ export class ApiError extends Error {
 }
 
 /**
- * Minimal wrapper over fetch: resolves the /api base, serializes JSON and
- * maps RFC 7807 responses (application/problem+json) to ApiError.
+ * Minimal wrapper over fetch: resolves the /api base, serializes JSON, attaches the
+ * bearer token when present, and maps RFC 7807 responses (application/problem+json)
+ * to ApiError.
  */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getToken()
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init?.headers,
     },
   })

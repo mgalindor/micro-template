@@ -1,5 +1,6 @@
 import pytest
 
+from backend.core.models import PaginationParams
 from backend.core.security import verify_password
 from backend.modules.users.domain.commands import UserCreate, UserUpdate
 from backend.modules.users.domain.exceptions import (
@@ -109,3 +110,43 @@ async def test_disable_user_marks_inactive() -> None:
     disabled = await service.disable(user.id)
 
     assert disabled.is_active is False
+
+
+async def test_list_users_filters_by_name() -> None:
+    service = _service()
+    await service.create(UserCreate(username="jdoe", email=None, password="s3cr3t12", roles=[]))
+    await service.create(UserCreate(username="asmith", email=None, password="s3cr3t12", roles=[]))
+
+    result = await service.list_users(
+        name="doe", pagination=PaginationParams(page=1, size=20)
+    )
+
+    assert result.total_items == 1
+    assert [user.username for user in result.items] == ["jdoe"]
+
+
+async def test_list_users_paginates() -> None:
+    service = _service()
+    for i in range(3):
+        await service.create(
+            UserCreate(username=f"user{i}", email=None, password="s3cr3t12", roles=[])
+        )
+
+    result = await service.list_users(name=None, pagination=PaginationParams(page=2, size=2))
+
+    assert result.total_items == 3
+    assert result.page == 2
+    assert [user.username for user in result.items] == ["user2"]
+
+
+async def test_list_roles_returns_roles_sorted_by_name() -> None:
+    service = _service(
+        [
+            Role(id=2, name="viewer", permissions=["users:list"]),
+            Role(id=1, name="admin", permissions=["*"]),
+        ]
+    )
+
+    roles = await service.list_roles()
+
+    assert [role.name for role in roles] == ["admin", "viewer"]

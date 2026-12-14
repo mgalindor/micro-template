@@ -3,8 +3,11 @@ name: coding-python
 description: Coding practices required for all python backend code development
 metadata:
     type: skill
-    version: "1.0.0"
-    updated-at: "2026-09-07"
+    version: "1.1.0"
+    updated-at: "2026-12-14"
+    author:
+      name: "Miguel Galindo Rodriguez"
+      email: "mgldrz@gmail.com"
 ---
 
 # Coding Policy — FastAPI Enterprise
@@ -240,22 +243,7 @@ class UserCreate:
 
 ### 5.1 Generic Exception Hierarchy (shared)
 
-`app/core/exceptions.py` defines a **generic hierarchy per HTTP error category**, not one exception per use case. All modules reuse these bases:
-
-```python
-# app/core/exceptions.py — base shared by all modules
-class DomainError(Exception):
-    """Base for all business errors."""
-
-class NotFoundError(DomainError):
-    """A resource referenced by id does not exist. Maps to 404."""
-
-class ConflictError(DomainError):
-    """Duplicate state or concurrency conflict. Maps to 409."""
-
-class BusinessRuleViolationError(DomainError):
-    """Valid payload but violates a business rule. Maps to 412."""
-```
+`app/core/exceptions.py` defines a **generic hierarchy per HTTP error category**, not one exception per use case. All modules reuse these base
 
 ### 5.2 Per-module Domain Exceptions — ALWAYS extend a generic base
 
@@ -275,36 +263,6 @@ class EmailAlreadyExistsError(ConflictError):
 ```
 
 ### 5.3 Global Exception Handlers — registered ONCE per category
-
-```python
-# app/main.py
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-from app.core.exceptions import NotFoundError, ConflictError, BusinessRuleViolationError
-
-app = FastAPI()
-
-@app.exception_handler(NotFoundError)
-async def not_found_handler(request: Request, exc: NotFoundError):
-    return JSONResponse(
-        status_code=404,
-        content={"title": "Resource Not Found", "status": 404, "detail": str(exc), "instance": request.url.path},
-    )
-
-@app.exception_handler(ConflictError)
-async def conflict_handler(request: Request, exc: ConflictError):
-    return JSONResponse(
-        status_code=409,
-        content={"title": "Conflict", "status": 409, "detail": str(exc), "instance": request.url.path},
-    )
-
-@app.exception_handler(BusinessRuleViolationError)
-async def business_rule_handler(request: Request, exc: BusinessRuleViolationError):
-    return JSONResponse(
-        status_code=412,
-        content={"title": "Business Rule Violation", "status": 412, "detail": str(exc), "instance": request.url.path},
-    )
-```
 
 > **Critical rule:** never add a new `@app.exception_handler(...)` in `main.py` for every new module exception. A new domain exception (e.g. `OrderAlreadyShippedError`) must **extend** one of the existing generic bases (`NotFoundError`, `ConflictError`, `BusinessRuleViolationError`, etc.) instead of inheriting directly from `DomainError`. By inheriting from the right base, the already-registered generic handler catches it automatically — no need to touch `main.py`. Only create a new base/handler when a genuinely new **category** of HTTP error appears (not a new use case).
 >
@@ -335,6 +293,26 @@ log.error("payment.failed", order_id=order.id, reason=str(e))
 ```
 
 > **Never** `print()`. **Never** `logging.info(...)` with concatenated strings. Always key-value fields so it's parseable by ELK/Datadog.
+
+### 6.1 Entry/Exit Logging — mandatory per method
+
+Every service/repository method must log once on entry and once on exit, using the **same event key** for both (so the two lines can be correlated by `event`). The entry log carries the input parameters; the exit log carries the result.
+
+```python
+# app/modules/users/service.py
+class UserService:
+    def create(self, command: UserCreate) -> User:
+        log.info("user_service.create.start", email=command.email, full_name=command.full_name)
+        user = self._repository.create(command)
+        log.info("user_service.create.end", user_id=user.id, status=user.status)
+        return user
+```
+
+Rules:
+- Event key format: `<module>_<layer>.<method>.start` / `...end` (same prefix, only `start`/`end` changes).
+- `start` log: include every input parameter (unpack dataclass fields, never log the whole object as a single opaque value, and never log secrets/passwords/tokens).
+- `end` log: include the response/result (id, status, or any other field useful to confirm the outcome); if the method returns `None`, log a field that still proves it ran (e.g. `deleted=True`).
+- If the method raises, the exception is handled by `log.error`/`log.exception` in the appropriate layer (see section 5) — the `end` log is skipped for that call, it is not expected to run after an unhandled exception.
 
 ---
 
@@ -475,6 +453,7 @@ app/
 - [ ] Are dependencies injected via `Depends()`, not globals?
 - [ ] Are domain exceptions translated in handlers?
 - [ ] Structured logging, no prints?
+- [ ] Does every method log entry (with inputs) and exit (with result) under the same event key?
 - [ ] Complete type hints? Does mypy pass?
 - [ ] Unit tests for the new logic?
 - [ ] Do Ruff format + ruff check pass?

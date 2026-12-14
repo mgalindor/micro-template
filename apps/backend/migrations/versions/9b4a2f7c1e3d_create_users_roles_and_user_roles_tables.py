@@ -1,7 +1,7 @@
 """create users roles and user_roles tables
 
 Revision ID: 9b4a2f7c1e3d
-Revises: 4085f30c8a93
+Revises: 
 Create Date: 2026-10-12 00:00:00.000000
 
 """
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = "9b4a2f7c1e3d"
-down_revision: str | Sequence[str] | None = "4085f30c8a93"
+down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

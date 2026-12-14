@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 
+from backend.core.models import PagedResult, PaginationParams
 from backend.modules.users.domain.models import Role, User
 
 
@@ -14,6 +15,9 @@ class FakeRoleRepository:
 
     async def get_by_name(self, name: str) -> Role | None:
         return self._roles.get(name)
+
+    async def list_all(self) -> list[Role]:
+        return sorted(self._roles.values(), key=lambda role: role.name)
 
 
 class FakeUserRepository:
@@ -29,6 +33,21 @@ class FakeUserRepository:
 
     async def get_by_id(self, user_id: int) -> User | None:
         return self._items.get(user_id)
+
+    async def list_users(
+        self, *, name: str | None, pagination: PaginationParams
+    ) -> PagedResult[User]:
+        users = sorted(self._items.values(), key=lambda user: user.username)
+        if name:
+            users = [user for user in users if name.lower() in user.username.lower()]
+        start = pagination.offset
+        page_items = users[start : start + pagination.size]
+        return PagedResult(
+            items=page_items,
+            total_items=len(users),
+            page=pagination.page,
+            size=pagination.size,
+        )
 
     async def create(
         self, *, username: str, email: str | None, password_hash: str, roles: list[Role]

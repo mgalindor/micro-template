@@ -1,10 +1,33 @@
+import re
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import ConfigDict, EmailStr, Field
+from pydantic import AfterValidator, ConfigDict, EmailStr, Field
 
-from backend.core.models import CoreModel
+from backend.core.models import CoreModel, PagedResult
 from backend.modules.users.domain.commands import UserCreate, UserUpdate
-from backend.modules.users.domain.models import User
+from backend.modules.users.domain.models import Role, User
+
+USERNAME_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$"
+PASSWORD_MIN_LENGTH = 8
+# bcrypt only uses the first 72 bytes of the password.
+PASSWORD_MAX_LENGTH = 72
+
+
+def _validate_password_characters(value: str) -> str:
+    has_letter = re.search(r"[A-Za-z]", value) is not None
+    has_digit = re.search(r"\d", value) is not None
+    has_whitespace = re.search(r"\s", value) is not None
+    if not has_letter or not has_digit or has_whitespace:
+        raise ValueError("must contain at least one letter and one number, and no spaces")
+    return value
+
+
+Password = Annotated[
+    str,
+    Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH),
+    AfterValidator(_validate_password_characters),
+]
 
 
 class TokenResponse(CoreModel):
@@ -12,12 +35,29 @@ class TokenResponse(CoreModel):
     token_type: str = "bearer"
 
 
+class RoleResponse(CoreModel):
+    name: str
+    permissions: list[str]
+
+    @classmethod
+    def from_domain(cls, role: Role) -> "RoleResponse":
+        return cls(name=role.name, permissions=role.permissions)
+
+
+class RoleListResponse(CoreModel):
+    items: list[RoleResponse]
+
+    @classmethod
+    def from_domain(cls, roles: list[Role]) -> "RoleListResponse":
+        return cls(items=[RoleResponse.from_domain(role) for role in roles])
+
+
 class UserCreateRequest(CoreModel):
     model_config = ConfigDict(extra="forbid")
 
-    username: str = Field(min_length=1, max_length=30)
+    username: str = Field(pattern=USERNAME_PATTERN)
     email: EmailStr | None = None
-    password: str = Field(min_length=8)
+    password: Password
     roles: list[str] = Field(default_factory=list)
 
     def to_domain(self) -> UserCreate:
@@ -33,7 +73,7 @@ class UserUpdateRequest(CoreModel):
     model_config = ConfigDict(extra="forbid")
 
     email: EmailStr | None = None
-    password: str | None = Field(default=None, min_length=8)
+    password: Password | None = None
     current_password: str | None = None
     roles: list[str] | None = None
 
@@ -64,4 +104,20 @@ class UserResponse(CoreModel):
             roles=user.role_names,
             is_active=user.is_active,
             created_at=user.created_at,
+        )
+
+
+class UserPageResponse(CoreModel):
+    items: list[UserResponse]
+    total_items: int
+    page: int
+    size: int
+
+    @classmethod
+    def from_domain(cls, result: PagedResult[User]) -> "UserPageResponse":
+        return cls(
+            items=[UserResponse.from_domain(user) for user in result.items],
+            total_items=result.total_items,
+            page=result.page,
+            size=result.size,
         )

@@ -1,20 +1,25 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from backend.core.logging import log
+from backend.core.models import PaginationParams
 from backend.modules.users.dependencies import (
     AdminTokenDep,
     AuthServiceDep,
     CurrentTokenDep,
+    RolesListDep,
     UserServiceDep,
+    UsersListDep,
 )
 from backend.modules.users.domain.commands import Credentials
 from backend.modules.users.domain.exceptions import InsufficientPermissionsError
 from backend.modules.users.schemas import (
+    RoleListResponse,
     TokenResponse,
     UserCreateRequest,
+    UserPageResponse,
     UserResponse,
     UserUpdateRequest,
 )
@@ -32,6 +37,30 @@ async def login(
         Credentials(username=form_data.username, password=form_data.password)
     )
     return TokenResponse(access_token=token)
+
+
+@router.get("/users", response_model=UserPageResponse)
+async def list_users(
+    service: UserServiceDep,
+    _token: UsersListDep,
+    pagination: Annotated[PaginationParams, Depends()],
+    name: Annotated[
+        str | None, Query(description="Filter by username (contains, case-insensitive).")
+    ] = None,
+) -> UserPageResponse:
+    log.info("user.list.request", name=name, page=pagination.page, size=pagination.size)
+    result = await service.list_users(name=name, pagination=pagination)
+    return UserPageResponse.from_domain(result)
+
+
+@router.get("/roles", response_model=RoleListResponse)
+async def list_roles(
+    service: UserServiceDep,
+    _token: RolesListDep,
+) -> RoleListResponse:
+    log.info("role.list.request")
+    roles = await service.list_roles()
+    return RoleListResponse.from_domain(roles)
 
 
 @router.post("/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)

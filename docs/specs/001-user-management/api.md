@@ -1,7 +1,7 @@
 # user-management — API
 
 ## Authentication
-- [ ] POST /api/token — exchange username/password for a JWT access token (OAuth2 password grant)
+- [x] POST /api/token — exchange username/password for a JWT access token (OAuth2 password grant)
 ```yaml
 # POST /api/token
 security:
@@ -16,17 +16,55 @@ response:
   token_type: bearer           # str, required, constant "bearer"
 ```
 
+## User listing
+- [x] GET /api/users — list user accounts, optionally filtered by username
+```yaml
+# GET /api/users
+security:
+  type: jwt
+  role: admin (or users:list permission)
+request:
+  name: doe        # str, optional, filters usernames containing this value (case-insensitive)
+  page: 1          # int, optional, default: 1
+  size: 20         # int, optional, default: 20, max: 100
+response:
+  items:
+    - id: 1                      # int, required
+      username: jdoe             # str, required
+      email: jdoe@example.com    # str, optional
+      roles: [viewer]            # list[str], required
+      is_active: true             # bool, required
+      created_at: "2026-10-12T00:00:00Z"  # str, required, ISO 8601
+  total_items: 1   # int, required
+  page: 1          # int, required
+  size: 20         # int, required
+```
+
+## Role listing
+- [x] GET /api/roles — list the roles available for assignment (read-only)
+```yaml
+# GET /api/roles
+security:
+  type: jwt
+  role: admin (or roles:list permission)
+request: {}
+response:
+  items:
+    - name: viewer             # str, required
+      permissions: [users:list]  # list[str], required
+```
+
 ## User creation
-- [ ] POST /api/users — create a new user account
+- [x] POST /api/users — create a new user account
 ```yaml
 # POST /api/users
 security:
   type: jwt
   role: admin
 request:
-  username: jdoe            # str, required, max: 30, unique
+  username: jdoe            # str, required, 3-30 chars, letters/digits/. _ - only, starts with letter or digit, unique
   email: jdoe@example.com   # str, optional, email format
-  password: s3cr3t          # str, required, min: 8
+  password: s3cr3tpass      # str, required, 8-72 chars, at least one letter and one digit, no spaces
   roles: [viewer]           # list[str], optional, default: [], must reference existing role names
 response:
   id: 1                      # int, required
@@ -38,7 +76,7 @@ response:
 ```
 
 ## User data update
-- [ ] PUT /api/users/{user_id} — update a user's email, password, or roles
+- [x] PUT /api/users/{user_id} — update a user's email, password, or roles
 ```yaml
 # PUT /api/users/{user_id}
 security:
@@ -46,7 +84,7 @@ security:
   role: user, admin   # a user may only target their own user_id; admin may target any user_id
 request:
   email: jdoe@example.com      # str, optional, email format
-  password: n3wpa55word        # str, optional, min: 8
+  password: n3wpa55word        # str, optional, 8-72 chars, at least one letter and one digit, no spaces
   current_password: s3cr3t     # str, required when password is present and caller is not admin
   roles: [viewer, editor]      # list[str], optional, admin only, must reference existing role names
 response:
@@ -59,7 +97,7 @@ response:
 ```
 
 ## User deactivation
-- [ ] DELETE /api/users/{user_id} — disable a user account (soft-delete, no body returned)
+- [x] DELETE /api/users/{user_id} — disable a user account (soft-delete, no body returned)
 ```yaml
 # DELETE /api/users/{user_id}
 security:

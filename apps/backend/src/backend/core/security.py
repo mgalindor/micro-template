@@ -1,13 +1,16 @@
-"""Password hashing and JWT access token helpers shared across modules."""
+"""Password hashing, JWT access tokens, and request authorization shared across modules."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 import bcrypt
 import jwt
+from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
 
 from backend.core.config import settings
-from backend.core.exceptions import AuthenticationError
+from backend.core.exceptions import AuthenticationError, AuthorizationError
 
 
 def hash_password(password: str) -> str:
@@ -58,3 +61,31 @@ def decode_access_token(token: str) -> TokenPayload:
         roles=payload.get("roles", []),
         permissions=payload.get("permissions", []),
     )
+
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/token")
+
+
+def get_current_token(token: Annotated[str, Depends(oauth2_scheme)]) -> TokenPayload:
+    return decode_access_token(token)
+
+
+CurrentTokenDep = Annotated[TokenPayload, Depends(get_current_token)]
+
+
+def authorize(*, has_roles: list[str] | None = None, has_permissions: list[str] | None = None):
+    """Builds a dependency granting access if the caller has any of has_roles OR any of has_permissions."""
+    if not has_roles and not has_permissions:
+        raise ValueError("authorize requires has_roles and/or has_permissions")
+
+    def check(token: CurrentTokenDep) -> TokenPayload:
+        roles_ok = has_roles is not None and any(role in token.roles for role in has_roles)
+        permissions_ok = has_permissions is not None and (
+            "*" in token.permissions
+            or any(permission in token.permissions for permission in has_permissions)
+        )
+        if not roles_ok and not permissions_ok:
+            raise AuthorizationError("You do not have permission to perform this action")
+        return token
+
+    return check

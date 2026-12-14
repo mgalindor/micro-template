@@ -1,5 +1,6 @@
 from backend.core.exceptions import ResourceNotFoundError
 from backend.core.logging import log
+from backend.core.models import PagedResult, PaginationParams
 from backend.core.security import hash_password, verify_password
 from backend.modules.users.domain.commands import UserCreate, UserUpdate
 from backend.modules.users.domain.exceptions import (
@@ -7,7 +8,7 @@ from backend.modules.users.domain.exceptions import (
     RoleNotFoundError,
     UsernameAlreadyExistsError,
 )
-from backend.modules.users.domain.models import User
+from backend.modules.users.domain.models import Role, User
 from backend.modules.users.orm import RoleORM
 from backend.modules.users.repository import RoleRepository, UserRepository
 
@@ -58,6 +59,24 @@ class UserService:
         )
         log.info("user.updated", user_id=user.id)
         return user
+
+    async def list_users(
+        self, *, name: str | None, pagination: PaginationParams
+    ) -> PagedResult[User]:
+        log.info(
+            "user.list_users.start", name=name, page=pagination.page, size=pagination.size
+        )
+        result = await self._repository.list_users(name=name, pagination=pagination)
+        log.info(
+            "user.list_users.end", total_items=result.total_items, returned=len(result.items)
+        )
+        return result
+
+    async def list_roles(self) -> list[Role]:
+        log.info("user.list_roles.start")
+        roles = await self._role_repository.list_all()
+        log.info("user.list_roles.end", returned=len(roles))
+        return roles
 
     async def disable(self, user_id: int) -> User:
         log.info("user.disable.start", user_id=user_id)
