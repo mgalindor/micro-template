@@ -1,4 +1,5 @@
 ---
+applyTo: "**"
 metadata:
     type: instructions
     version: "1.0.0"
@@ -7,6 +8,14 @@ metadata:
       name: "Miguel Galindo Rodriguez"
       email: "mgldrz@gmail.com"
 ---
+
+# Project Settings
+Code language: English
+Comments language: English
+Documentation language: English
+UI Language: English
+
+Avoid verbosity in code and comments, code have to be self-explanatory, clear functions and variable names should be used. Keep comments short and concise and only for clarifying complex logic.
 
 # Naming Conventions
 - Kebab-case only  Use lowercase and hyphens for all file and folder names e.g., `my-file.md`, `my_file.txt`, folder `project-management`. 

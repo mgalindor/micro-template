@@ -1,4 +1,4 @@
-"""Sirve el build estatico del SPA (Vite) desde la propia app de FastAPI."""
+"""Serves the static SPA build (Vite) from the FastAPI app itself."""
 
 from pathlib import Path
 
@@ -7,21 +7,21 @@ from fastapi.responses import FileResponse, Response
 
 from backend.core.models import problem_response
 
-# Vite emite bajo assets/ los archivos con hash de contenido: su nombre cambia
-# cuando cambia el contenido, asi que se pueden cachear para siempre.
+# Vite emits content-hashed files under assets/: their names change whenever
+# the content changes, so they can be cached forever.
 _HASHED_ASSETS_DIR = "assets"
 _IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
-# index.html y los archivos de public/ conservan su nombre entre despliegues:
-# el navegador debe revalidarlos para no seguir usando una version anterior.
+# index.html and public/ files keep their names across deployments:
+# the browser must revalidate them to avoid serving an outdated version.
 _REVALIDATE_CACHE_CONTROL = "no-cache"
 
 
 def register_spa(app: FastAPI, static_dir: Path) -> None:
-    """Registra el fallback del SPA; debe llamarse despues de los routers de la API.
+    """Registers the SPA fallback; must be called after the API routers.
 
-    Cualquier ruta GET/HEAD fuera de /api devuelve el archivo estatico si existe
-    (favicon, icons, assets con hash) o index.html si no, para que React Router
-    resuelva el ruteo en el cliente.
+    Any GET/HEAD route outside /api returns the static file if it exists
+    (favicon, icons, hashed assets) or index.html otherwise, so React Router
+    handles routing on the client.
     """
     static_dir = static_dir.resolve()
 
@@ -39,7 +39,7 @@ def register_spa(app: FastAPI, static_dir: Path) -> None:
             )
 
         candidate = (static_dir / full_path).resolve()
-        # is_relative_to descarta rutas con .. que escapen del directorio estatico.
+        # is_relative_to discards paths with .. that escape the static directory.
         if candidate.is_file() and candidate.is_relative_to(static_dir):
             cache_control = (
                 _IMMUTABLE_CACHE_CONTROL

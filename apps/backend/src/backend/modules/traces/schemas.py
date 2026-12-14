@@ -49,7 +49,7 @@ class TraceResponse(BaseModel):
 
     @classmethod
     def from_domain(cls, trace: Trace) -> "TraceResponse":
-        assert trace.id is not None  # siempre persistido antes de responder
+        assert trace.id is not None  # always persisted before responding
         return cls(
             id=trace.id,
             trace_id=trace.trace_id,

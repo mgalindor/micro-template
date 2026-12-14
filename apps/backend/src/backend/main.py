@@ -7,14 +7,15 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError as PydanticValidationError
 
 from backend.core.config import settings
 from backend.core.exceptions import (
     AuthenticationError,
     AuthorizationError,
     BusinessError,
-    DomainError,
     ResourceNotFoundError,
+    ValidationError,
 )
 from backend.core.health import router as health_router
 from backend.core.logging import configure_logging, log
@@ -33,8 +34,8 @@ from backend.modules.users.router import router as users_router
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     if settings.run_migrations_on_startup:
-        # alembic usa asyncio.run internamente: se corre en un hilo aparte para no
-        # chocar con el event loop de FastAPI ya en marcha.
+        # Alembic uses asyncio.run internally, so it runs in a separate thread to avoid
+        # clashing with FastAPI's already running event loop.
         await asyncio.to_thread(upgrade_schema_to_head)
         log.info("schema.migrated")
     async with SessionLocal() as session:
@@ -49,20 +50,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Metrics Collector", lifespan=lifespan)
 
 app.add_middleware(RequestIDMiddleware)
-# Comprime respuestas (el bundle del SPA pasa de ~318 kB a ~100 kB). Se agrega
-# despues del RequestID para que sea la capa mas externa.
+# Compresses responses (the SPA bundle goes from ~318 kB to ~100 kB). Added
+# after RequestID so that it is the outermost layer.
 app.add_middleware(GZipMiddleware)
 
-# Prefijo /api reserva el resto de rutas para el SPA servido como estatico.
+# The /api prefix reserves all other routes for the SPA served as static files.
 app.include_router(metrics_router, prefix="/api")
 app.include_router(traces_router, prefix="/api")
 app.include_router(users_router, prefix="/api")
 app.include_router(health_router, prefix="/api")
 
 
+@app.exception_handler(PydanticValidationError)
 @app.exception_handler(RequestValidationError)
 async def request_validation_error_handler(
-    request: Request, exc: RequestValidationError
+    request: Request, exc: RequestValidationError | PydanticValidationError
 ) -> JSONResponse:
     errors = [
         {"field": ".".join(str(part) for part in error["loc"]), "message": error["msg"]}
@@ -80,6 +82,26 @@ async def request_validation_error_handler(
         detail="One or more fields failed validation.",
         type_="urn:problem-type:validation-error",
         errors=errors,
+    )
+
+
+@app.exception_handler(ValidationError)
+async def custom_validation_error_handler(
+    request: Request, exc: ValidationError
+) -> JSONResponse:
+    log.warning(
+        "custom_validation_error",
+        path=str(request.url),
+        field=exc.field,
+        message=exc.message,
+    )
+    return problem_response(
+        request,
+        status_code=400,
+        title="Request Validation Failed",
+        detail=exc.message,
+        type_="urn:problem-type:validation-error",
+        errors=[{"field": exc.field, "message": exc.message}],
     )
 
 
@@ -147,21 +169,9 @@ async def authorization_error_handler(
     )
 
 
-@app.exception_handler(DomainError)
-async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
-    log.warning("domain_error", path=str(request.url), detail=str(exc))
-    return problem_response(
-        request,
-        status_code=400,
-        title="Domain Error",
-        detail=str(exc),
-        type_="urn:problem-type:domain-error",
-    )
-
-
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    # Última línea de defensa: nunca exponer el detalle interno al cliente.
+    # Last line of defense: never expose internal error details to the client.
     log.error("unhandled_exception", path=str(request.url), exc_info=exc)
     return problem_response(
         request,
@@ -172,9 +182,9 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
     )
 
 
-# El build del frontend (Vite) se copia aqui en la imagen Docker; en dev local
-# esta carpeta puede no existir y el SPA simplemente no se sirve. Se registra al
-# final para que el fallback no tape ninguna ruta de la API.
+# The frontend build (Vite) is copied here in the Docker image; in local dev this
+# folder may not exist and the SPA is simply not served. It is registered last so
+# the fallback does not shadow any API route.
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 if _STATIC_DIR.is_dir():

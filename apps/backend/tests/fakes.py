@@ -1,4 +1,4 @@
-"""Fakes de repositorios para tests unitarios de servicios (sin I/O real)."""
+"""Repository fakes for service unit tests (no real I/O)."""
 
 from datetime import UTC, datetime
 

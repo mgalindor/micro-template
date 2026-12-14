@@ -1,9 +1,5 @@
-class DomainError(Exception):
-    """Base para todos los errores de negocio del dominio."""
-
-
-class ResourceNotFoundError(DomainError):
-    """Recurso genérico no encontrado, identificable por id y nombre."""
+class ResourceNotFoundError(Exception):
+    """Generic resource not found, identified by id and name."""
 
     def __init__(self, resource_id: str | int, resource_name: str) -> None:
         self.resource_id = resource_id
@@ -11,17 +7,26 @@ class ResourceNotFoundError(DomainError):
         super().__init__(f"{resource_name} {resource_id} not found")
 
 
-class BusinessError(DomainError):
-    """Violación genérica de una regla de negocio, identificada por un código."""
+class BusinessError(Exception):
+    """Generic business rule violation, identified by a code."""
 
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(f"Business rule violation: {code}")
 
 
-class AuthenticationError(DomainError):
-    """Credenciales inválidas, token inválido/expirado o cuenta deshabilitada. -> 401."""
+class AuthenticationError(Exception):
+    """Invalid credentials, invalid/expired token, or disabled account. -> 401."""
 
 
-class AuthorizationError(DomainError):
-    """El llamante está autenticado pero no tiene permiso para la acción. -> 403."""
+class AuthorizationError(Exception):
+    """The caller is authenticated but lacks permission for the action. -> 403."""
+
+
+class ValidationError(Exception):
+    """Custom input validation that Pydantic does not cover by default. -> 400."""
+
+    def __init__(self, field: str, message: str) -> None:
+        self.field = field
+        self.message = message
+        super().__init__(f"{field}: {message}")

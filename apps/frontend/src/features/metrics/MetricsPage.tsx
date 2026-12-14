@@ -44,7 +44,7 @@ export function MetricsPage() {
       setValue('')
       setRefreshKey((key) => key + 1)
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Error al crear la métrica')
+      setSubmitError(err instanceof Error ? err.message : 'Failed to create metric')
     }
   }
 
@@ -71,21 +71,21 @@ export function MetricsPage() {
           value={tagsInput}
           onChange={(e) => setTagsInput(e.target.value)}
         />
-        <button type="submit">Crear métrica</button>
+        <button type="submit">Create metric</button>
       </form>
       {submitError && <p className={styles.error}>{submitError}</p>}
 
-      {isLoading && <p>Cargando…</p>}
+      {isLoading && <p>Loading…</p>}
       {error && <p className={styles.error}>{error.message}</p>}
 
       {data && (
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Nombre</th>
-              <th>Valor</th>
+              <th>Name</th>
+                            <th>Value</th>
               <th>Tags</th>
-              <th>Registrado en</th>
+              <th>Recorded at</th>
             </tr>
           </thead>
           <tbody>

@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from backend.core.config import settings
 
-# Engine: caro de crear, singleton a nivel de módulo (mantiene el pool de conexiones).
+# Engine: expensive to create, module-level singleton (keeps the connection pool).
 engine = create_async_engine(
     settings.db.url,
     echo=settings.db.echo,
@@ -16,7 +16,7 @@ engine = create_async_engine(
     isolation_level=settings.db.isolation_level,
 )
 
-# Factory de sesiones, no una sesión en sí.
+# Session factory, not a session itself.
 SessionLocal = async_sessionmaker(bind=engine, expire_on_commit=False)
 
 

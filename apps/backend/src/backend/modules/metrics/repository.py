@@ -44,7 +44,7 @@ class MetricRepository:
         if query.name is not None:
             filters.append(MetricORM.name == query.name)
         if query.tags:
-            # Containment JSONB: la fila debe incluir todos los pares key/value pedidos.
+            # JSONB containment: the row must include all requested key/value pairs.
             filters.append(MetricORM.tags.op("@>")(cast(query.tags, JSONB)))
 
         count_stmt = select(func.count()).select_from(MetricORM).where(*filters)

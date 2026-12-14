@@ -7,7 +7,7 @@ from backend.db.session import get_db
 
 
 class FakeSession:
-    """Sesion minima: solo ejecuta el SELECT 1 de la sonda."""
+    """Minimal session: only runs the probe's SELECT 1."""
 
     def __init__(self, error: Exception | None = None) -> None:
         self._error = error

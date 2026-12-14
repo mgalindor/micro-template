@@ -56,7 +56,7 @@ class UserResponse(CoreModel):
 
     @classmethod
     def from_domain(cls, user: User) -> "UserResponse":
-        assert user.id is not None  # siempre persistido antes de responder
+        assert user.id is not None  # always persisted before responding
         return cls(
             id=user.id,
             username=user.username,

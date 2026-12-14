@@ -17,7 +17,7 @@ def static_dir(tmp_path: Path) -> Path:
     (static / "assets" / "index-abc123.js").write_text(
         "console.log(1)", encoding="utf-8"
     )
-    # Fuera del directorio estatico: nunca debe servirse.
+    # Outside the static directory: must never be served.
     (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
     return static
 

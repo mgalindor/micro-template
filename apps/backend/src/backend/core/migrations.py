@@ -9,10 +9,10 @@ _ALEMBIC_INI_PATH = _REPO_ROOT / "alembic.ini"
 
 
 def upgrade_schema_to_head() -> None:
-    """Aplica las migraciones pendientes de Alembic hasta 'head'.
+    """Applies pending Alembic migrations up to 'head'.
 
-    Bloqueante: debe invocarse desde un hilo aparte (p. ej. `asyncio.to_thread`)
-    cuando se llama desde código async, ya que `migrations/env.py` usa `asyncio.run`.
+    Blocking: must be invoked from a separate thread (e.g. `asyncio.to_thread`)
+    when called from async code, since `migrations/env.py` uses `asyncio.run`.
     """
     alembic_config = Config(str(_ALEMBIC_INI_PATH))
     upgrade(alembic_config, "head")

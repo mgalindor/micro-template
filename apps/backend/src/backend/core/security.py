@@ -18,7 +18,7 @@ def verify_password(password: str, password_hash: str) -> bool:
     try:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
     except ValueError:
-        # Hash malformado (p. ej. config de bootstrap vacía): nunca autentica.
+        # Malformed hash (e.g. empty bootstrap config): never authenticates.
         return False
 
 

@@ -8,8 +8,8 @@ interface FetchState<T> {
 }
 
 /**
- * Hook minimo para GETs: ejecuta `fetcher` cuando cambian las `deps` y expone
- * data/error/isLoading. Para mutaciones, llama a apiFetch directamente.
+ * Minimal hook for GETs: runs `fetcher` when `deps` change and exposes
+ * data/error/isLoading. For mutations, call apiFetch directly.
  */
 export function useApiQuery<T>(fetcher: () => Promise<T>, deps: unknown[]): FetchState<T> {
   const [state, setState] = useState<FetchState<T>>({

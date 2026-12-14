@@ -12,7 +12,7 @@ class MetricCreateRequest(CoreModel):
 
     name: str = Field(min_length=1, max_length=255)
     value: float
-    tags: dict[str, str] = Field(min_length=1, description="Requiere al menos un tag")
+    tags: dict[str, str] = Field(min_length=1, description="Requires at least one tag")
     recorded_at: datetime
 
     def to_domain(self) -> MetricCreate:
@@ -34,7 +34,7 @@ class MetricResponse(CoreModel):
 
     @classmethod
     def from_domain(cls, metric: Metric) -> "MetricResponse":
-        assert metric.id is not None  # siempre persistido antes de responder
+        assert metric.id is not None  # always persisted before responding
         return cls(
             id=metric.id,
             name=metric.name,

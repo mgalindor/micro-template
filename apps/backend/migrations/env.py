@@ -9,21 +9,21 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from backend.core.config import settings
 from backend.db.base import Base
 from backend.modules.metrics.orm import (
-    MetricORM,  # noqa: F401 (registra la tabla)
+    MetricORM,  # noqa: F401 (registers the table)
 )
 from backend.modules.traces.orm import (
-    TraceORM,  # noqa: F401 (registra la tabla)
+    TraceORM,  # noqa: F401 (registers the table)
 )
 from backend.modules.users.orm import (
-    RoleORM,  # noqa: F401 (registra la tabla)
-    UserORM,  # noqa: F401 (registra la tabla)
+    RoleORM,  # noqa: F401 (registers the table)
+    UserORM,  # noqa: F401 (registers the table)
 )
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-# La URL de conexión viene de la configuración de la app, no del .ini.
+# The connection URL comes from the app settings, not from the .ini.
 config.set_main_option("sqlalchemy.url", settings.db.url)
 
 # Interpret the config file for Python logging.

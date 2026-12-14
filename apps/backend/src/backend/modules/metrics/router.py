@@ -40,11 +40,11 @@ async def find_metrics(
     end_date: datetime,
     pagination: Annotated[PaginationParams, Depends()],
     name: Annotated[
-        str | None, Query(description="Filtro opcional por nombre exacto de la métrica")
+        str | None, Query(description="Optional filter by exact metric name")
     ] = None,
     tag: Annotated[
         list[str] | None,
-        Query(description="Filtro por tag en formato key:value, repetible"),
+        Query(description="Tag filter in key:value format, repeatable"),
     ] = None,
 ) -> PagedResult[MetricResponse]:
     log.info(

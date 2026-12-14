@@ -28,10 +28,10 @@ export function TracesPage() {
           onChange={(e) => setTraceIdInput(e.target.value)}
           required
         />
-        <button type="submit">Buscar spans</button>
+        <button type="submit">Search spans</button>
       </form>
 
-      {isLoading && <p>Cargando…</p>}
+      {isLoading && <p>Loading…</p>}
       {error && <p className={styles.error}>{error.message}</p>}
 
       {data && (

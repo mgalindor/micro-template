@@ -1,4 +1,4 @@
-"""Sonda de salud para los healthchecks de la plataforma (Railway, Docker, etc.)."""
+"""Health probe for platform healthchecks (Railway, Docker, etc.)."""
 
 from typing import Annotated, Literal
 
@@ -25,7 +25,7 @@ class HealthResponse(CoreModel):
 async def health_check(
     request: Request, session: SessionDep
 ) -> HealthResponse | JSONResponse:
-    """200 si la API llega a la base de datos; 503 si la dependencia esta caida."""
+    """200 if the API can reach the database; 503 if the dependency is down."""
     try:
         await session.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:

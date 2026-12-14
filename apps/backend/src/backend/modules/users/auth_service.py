@@ -22,7 +22,7 @@ class AuthService:
             log.warning("auth.authenticate.user_disabled", username=credentials.username)
             raise UserDisabledError()
 
-        assert user.id is not None  # siempre persistido antes de autenticar
+        assert user.id is not None  # always persisted before authenticating
         token = create_access_token(
             user_id=user.id,
             username=user.username,
