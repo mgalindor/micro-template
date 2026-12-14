@@ -49,9 +49,12 @@ your backend runs on a different host/port:
 VITE_BACKEND_URL=http://localhost:8000
 ```
 
-The HTTP client always calls relative paths (`/api/...`), so it works the same
-in dev and in production (where FastAPI serves both the build and the API from
-the same origin).
+The HTTP client calls relative paths (`/api/...`) by default, so it works the
+same in dev and in production (where FastAPI serves both the build and the API
+from the same origin). When the frontend is deployed separately from the
+backend, set `VITE_API_BASE_URL` at build time (for example
+`https://my-backend.up.railway.app/api`); see the "Escape hatch" section in the
+[root README](../../README.md).
 
 ## Build
 

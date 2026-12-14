@@ -89,6 +89,11 @@ the rest of the path space free for the React SPA served from `apps/frontend`
    tracked `.env.local` file; override them there or via environment variables
    (e.g. `APP_DB__HOST`, `APP_DB__PORT`, `APP_DB__PASSWORD`) if needed.
 
+   On platforms that inject a full connection string (Railway sets
+   `DATABASE_URL` once a Postgres service is attached), set `DATABASE_URL`
+   instead: it takes precedence over the individual `APP_DB__*` variables, and
+   a plain `postgresql://` scheme is adapted to the async driver.
+
    > Alembic migrations run automatically on application startup
    > (`settings.run_migrations_on_startup`, default `True`), so there is no
    > separate manual migration step required to get going.
@@ -113,6 +118,10 @@ uv run fastapi run src/backend/main.py --port 8000
 
 Once running, interactive API docs are available at `http://localhost:8000/docs`
 and API routes live under `http://localhost:8000/api/*`.
+
+A readiness probe is available at `GET /api/health`: it returns `200` when the
+database is reachable and `503` (Problem Details) when it is not. Use it as the
+healthcheck path on Railway.
 
 ### Database / Alembic commands
 

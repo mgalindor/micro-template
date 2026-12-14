@@ -1,7 +1,10 @@
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Esquemas planos de Postgres que hay que adaptar al driver asíncrono.
+_PLAIN_POSTGRES_SCHEMES = ("postgres://", "postgresql://")
 
 
 class DatabaseConfig(BaseModel):
@@ -45,10 +48,21 @@ class DatabaseConfig(BaseModel):
         default="READ COMMITTED",
         description="Nivel de aislamiento de las transacciones",
     )
+    url_override: str | None = Field(
+        default=None,
+        description="URL de conexión completa; si está presente, ignora host/port/user/password/name",
+    )
 
     @property
     def url(self) -> str:
-        return f"{self.driver}://{self.user}:{self.password}@{self.host}:{self.port}/{self.name}"
+        if self.url_override is None:
+            return f"{self.driver}://{self.user}:{self.password}@{self.host}:{self.port}/{self.name}"
+        # Las plataformas inyectan la URL con el esquema plano (postgresql://)
+        # y el motor asíncrono necesita el driver (postgresql+asyncpg://).
+        for scheme in _PLAIN_POSTGRES_SCHEMES:
+            if self.url_override.startswith(scheme):
+                return f"{self.driver}://{self.url_override[len(scheme) :]}"
+        return self.url_override
 
 
 class LoggingConfig(BaseModel):
@@ -81,7 +95,10 @@ class AdminBootstrapConfig(BaseModel):
 
 class AppConfig(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env.local", env_prefix="app_", env_nested_delimiter="__", extra="ignore"
+        env_file=".env.local",
+        env_prefix="app_",
+        env_nested_delimiter="__",
+        extra="ignore",
     )
 
     name: str = Field(
@@ -99,6 +116,20 @@ class AppConfig(BaseSettings):
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     jwt: JWTConfig = Field(default_factory=JWTConfig)
     admin: AdminBootstrapConfig = Field(default_factory=AdminBootstrapConfig)
+    # Nombre sin prefijo a propósito: es la variable que inyectan Railway y otras
+    # plataformas al conectar un Postgres. Se lee aquí porque un modelo anidado
+    # solo recibe las variables con su prefijo (APP_DB__*).
+    database_url: str | None = Field(
+        default=None,
+        validation_alias="DATABASE_URL",
+        description="URL de conexión completa; tiene prioridad sobre APP_DB__*",
+    )
+
+    @model_validator(mode="after")
+    def _prefer_database_url(self) -> Self:
+        if self.database_url is not None:
+            self.db = self.db.model_copy(update={"url_override": self.database_url})
+        return self
 
 
 settings = AppConfig()

@@ -5,8 +5,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
 
 from backend.core.config import settings
 from backend.core.exceptions import (
@@ -16,10 +16,12 @@ from backend.core.exceptions import (
     DomainError,
     ResourceNotFoundError,
 )
+from backend.core.health import router as health_router
 from backend.core.logging import configure_logging, log
 from backend.core.middleware import RequestIDMiddleware
 from backend.core.migrations import upgrade_schema_to_head
 from backend.core.models import problem_response
+from backend.core.spa import register_spa
 from backend.db.session import SessionLocal, engine
 from backend.modules.metrics.router import router as metrics_router
 from backend.modules.traces.router import router as traces_router
@@ -47,11 +49,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Metrics Collector", lifespan=lifespan)
 
 app.add_middleware(RequestIDMiddleware)
+# Comprime respuestas (el bundle del SPA pasa de ~318 kB a ~100 kB). Se agrega
+# despues del RequestID para que sea la capa mas externa.
+app.add_middleware(GZipMiddleware)
 
 # Prefijo /api reserva el resto de rutas para el SPA servido como estatico.
 app.include_router(metrics_router, prefix="/api")
 app.include_router(traces_router, prefix="/api")
 app.include_router(users_router, prefix="/api")
+app.include_router(health_router, prefix="/api")
 
 
 @app.exception_handler(RequestValidationError)
@@ -75,6 +81,7 @@ async def request_validation_error_handler(
         type_="urn:problem-type:validation-error",
         errors=errors,
     )
+
 
 @app.exception_handler(ResourceNotFoundError)
 async def resource_not_found_handler(
@@ -166,14 +173,9 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 
 # El build del frontend (Vite) se copia aqui en la imagen Docker; en dev local
-# esta carpeta puede no existir y el SPA simplemente no se sirve.
+# esta carpeta puede no existir y el SPA simplemente no se sirve. Se registra al
+# final para que el fallback no tape ninguna ruta de la API.
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 if _STATIC_DIR.is_dir():
-    app.mount("/assets", StaticFiles(directory=_STATIC_DIR / "assets"), name="assets")
-
-    @app.get("/{full_path:path}")
-    async def serve_spa(full_path: str) -> FileResponse:
-        # Cualquier ruta fuera de /api devuelve index.html: el ruteo lo resuelve
-        # React Router en el cliente.
-        return FileResponse(_STATIC_DIR / "index.html")
+    register_spa(app, _STATIC_DIR)

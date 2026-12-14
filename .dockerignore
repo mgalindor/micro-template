@@ -11,6 +11,8 @@ apps/backend/.pytest_cache/
 apps/backend/.mypy_cache/
 apps/backend/.ruff_cache/
 apps/backend/tests/
+# Build local del SPA (npm run build): la imagen lo regenera en la etapa de Node
+apps/backend/src/backend/static/
 
 apps/frontend/node_modules/
 apps/frontend/dist/
