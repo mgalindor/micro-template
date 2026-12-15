@@ -24,6 +24,19 @@ language — no checklists here. Duplicate this block for each additional area.
 
 {feature-area-1-narrative}
 
+
+<!--
+RELAXED MODE ONLY: include this table for each form/screen of the area. Omit it entirely in strict mode (fields are
+then defined in api.md and db-schema.md). Delete this comment in the final document.
+-->
+#### Form fields — {form-name}
+
+| Field | Description | Required | Type | Min length | Max length | Allowed characters | Example |
+|-------|-------------|----------|------|------------|------------|--------------------|---------|
+| Name | Full name of the user | Yes | Text | 2 | 100 | Letters, spaces, hyphens | Ana López |
+| Email | Contact email | Yes | Email | 5 | 255 | Valid email format | ana@example.com |
+| Age | Age in years | No | Whole number | 0 | 150 (max value) | Digits only | 34 |
+
 ### {feature-area-2-name}
 
 {feature-area-2-narrative}

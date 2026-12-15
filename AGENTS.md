@@ -30,7 +30,6 @@ Avoid verbosity in code and comments, code have to be self-explanatory, clear fu
 # Working Mode
 Working mode is selected in the front matter of the readme
 
-
 - strict: Require creates specs before proceeding with any implementation. 
-- relaxed: For non technical users, require capture specs but user only describe functionality and features without delving into technical details. agents generates technical details based on the captured specs. Every implementation require a feature file. Ask the user the name of the feature if the feature does not exist yet ask the user to describe the feature and capture it.
+- relaxed: you describe what you want in your own words, no technical detail needed — written notes are still kept, but the agent works out the technical side for you.
 - yolo: For non technical users, allow proceeding without capturing detailed specs, prioritizing speed and experimentation.

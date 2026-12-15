@@ -16,7 +16,10 @@ Very important: this skill will work only based on the working mode set in the p
 
 - Specs live in the specs folder, one subfolder per feature: `{number}-{kebab-case-feature-name}` (e.g. `001-expenses`, `002-notifications`).
 - `{number}` is a 3-digit, zero-padded sequence. Find the highest existing number in the specs folder and increment by 1.
-- Each feature folder contains 4 documents, always created in this order: `func-spec.md` → `api.md` → `db-schema.md` . Do not start a later document until the previous one is confirmed with the user.
+- **Strict mode**: each feature folder contains 3 documents, always created in this order: `func-spec.md` → `api.md` → `db-schema.md`. Do not start a later document until the previous one is confirmed with the user.
+- **Relaxed mode**: generate ONLY `func-spec.md`. Do NOT generate `api.md` or `db-schema.md` (they are strict-only).
+- **Relaxed mode — user profile**: the user is non-technical. Do not use technical jargon; help them define data types by asking simple questions (e.g. "Is it free text, a number, a date, an email, or a choice from a list?", "Can it be left empty?", "What is the shortest/longest it could reasonably be?", "Which characters are allowed: letters, numbers, spaces, symbols?"). Offer examples and sensible suggestions for allowed characters and lengths, and ask the user to confirm them.
+- **Relaxed mode — form fields table**: for every form/screen, ask the user which fields it shows, whether each is required, and its length limits and allowed characters, then capture them in the "Form fields" table of `func-spec.md` (see the template). This table applies ONLY in relaxed mode; omit it in strict mode.
 - Write every generated document in English, including section headers and code identifiers (table/column names, endpoint paths).
 - Interview the user to fill each template — never invent requirements, endpoints, or fields. Ask focused questions when information is missing.
 - When interviewing, explicitly ask which fields/columns need to be captured for each entity and whether the user can provide an example value so the expected format is clear.
@@ -28,8 +31,8 @@ Very important: this skill will work only based on the working mode set in the p
 1. Ask the user for a short feature name and a free-form description of what they want to build.
 2. Determine the next feature number and create the folder `{number}-{kebab-case-feature-name}` in the specs folder.
 3. Copy [assets/template-func-spec.md](assets/template-func-spec.md) into the new folder as `func-spec.md`, interview the user to fill it in, then confirm the result before continuing.
-4. Repeat the copy → interview → confirm cycle for [assets/template-api.md](assets/template-api.md) → `api.md`, [assets/template-db-schema.md](assets/template-db-schema.md) → `db-schema.md` in that order.
-5. When all 3 documents are confirmed, summarize the created folder and files to the user.
+4. Strict mode only: repeat the copy → interview → confirm cycle for [assets/template-api.md](assets/template-api.md) → `api.md`, [assets/template-db-schema.md](assets/template-db-schema.md) → `db-schema.md` in that order. In relaxed mode, skip this step.
+5. When all documents for the active mode are confirmed, summarize the created folder and files to the user.
 
 ## API and Events Contract Notation
 
