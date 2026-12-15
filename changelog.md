@@ -2,6 +2,12 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-14
+
+### Fixed
+
+- `Dockerfile`: removed `--mount` flags to comply with Railway's build rules.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
