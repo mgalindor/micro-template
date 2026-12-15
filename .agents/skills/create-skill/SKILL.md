@@ -7,14 +7,6 @@ metadata:
     updated-at: "2026-05-15"
 ---
 
-## When to Create a Skill
-
-Create a skill when:
-- A pattern is used repeatedly and AI needs guidance
-- Project-specific conventions differ from generic best practices
-- Complex workflows need step-by-step instructions
-- Decision trees help AI choose the right approach
-
 **Don't create a skill when:**
 - Documentation already exists (create a reference instead)
 - Pattern is trivial or self-explanatory
