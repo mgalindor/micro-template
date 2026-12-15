@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from importlib.metadata import version
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -18,6 +19,7 @@ from backend.core.exceptions import (
     ValidationError,
 )
 from backend.core.health import router as health_router
+from backend.core.info import APP_NAME, router as info_router
 from backend.core.logging import configure_logging, log
 from backend.core.middleware import RequestIDMiddleware
 from backend.core.migrations import upgrade_schema_to_head
@@ -45,7 +47,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     log.info("app.shutdown")
 
 
-app = FastAPI(title="Backend", lifespan=lifespan)
+app = FastAPI(title="Backend", version=version(APP_NAME), lifespan=lifespan)
 
 app.add_middleware(RequestIDMiddleware)
 # Compresses responses (the SPA bundle goes from ~318 kB to ~100 kB). Added
@@ -55,6 +57,7 @@ app.add_middleware(GZipMiddleware)
 # The /api prefix reserves all other routes for the SPA served as static files.
 app.include_router(users_router, prefix="/api")
 app.include_router(health_router, prefix="/api")
+app.include_router(info_router, prefix="/api")
 
 
 @app.exception_handler(PydanticValidationError)

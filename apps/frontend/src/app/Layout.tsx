@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/auth/AuthContext'
+import { getInfo } from '../lib/api/info'
+import { useApiQuery } from '../lib/api/useApiQuery'
 import { HomeIcon, MenuIcon, SignOutIcon, UserIcon } from './icons'
 import { getAccessibleModules } from './modules'
 import styles from './Layout.module.css'
@@ -12,6 +14,7 @@ const COLLAPSED_STORAGE_KEY = 'sidebar_collapsed'
 export function Layout() {
   const { isAuthenticated, user, logout } = useAuth()
   const modules = getAccessibleModules(user)
+  const apiInfo = useApiQuery(getInfo, [])
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true',
   )
@@ -80,6 +83,11 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <footer className={styles.appFooter}>
+        <span>Frontend v{__APP_VERSION__}</span>
+        <span>API {apiInfo.data ? `v${apiInfo.data.version}` : 'unavailable'}</span>
+      </footer>
     </div>
   )
 }
