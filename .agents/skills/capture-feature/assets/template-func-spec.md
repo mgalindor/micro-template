@@ -1,3 +1,13 @@
+---
+title: "{feature-name} — Functional Specification"
+created-at: {YYYY-MM-DD}
+type: specification
+spec-id: "{spec-id}"
+status: draft  # draft | approved | implemented
+version: 1.0.0
+updated: {YYYY-MM-DD}
+---
+
 <!--
 TEMPLATE GUIDE
 Placeholders use {kebab-case-name} format. Replace every placeholder with real content, then delete all comments
